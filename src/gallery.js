@@ -1,5 +1,6 @@
 // Sorting reuses images and Blob URLs; numbers follow the current gallery order.
 function shotTimeLink(shot,label=timeText(shot.time)){
+ if(shot.pdfPage){const span=document.createElement('span');span.textContent='PDF 第 '+shot.pdfPage+' 页';return span}
  const link=document.createElement('a');link.className='shot-time-link';link.href='#dropzone';link.textContent=label;link.title='跳转到视频 '+timeText(shot.time);link.setAttribute('aria-label',link.title);
  link.onclick=e=>{e.preventDefault();e.stopPropagation();jumpToShot(shot.id).catch(error=>toast(error.message))};return link;
 }

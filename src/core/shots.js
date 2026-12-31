@@ -5,7 +5,8 @@ export const GALLERY_LIMIT=2000;
 export function sortShots(shots,mode='time',direction=mode==='time'?'asc':'desc'){
  const compareSource=(a,b)=>String(a?.name||'').localeCompare(String(b?.name||''),'zh-CN',{numeric:true})||(a?.size||0)-(b?.size||0)||(a?.lastModified||0)-(b?.lastModified||0);
  const sign=direction==='desc'?-1:1,created=shot=>Number.isFinite(Date.parse(shot.createdAt))?Date.parse(shot.createdAt):0;
- return [...shots].sort(mode==='capture'?(a,b)=>sign*(created(a)-created(b)||a.id-b.id):(a,b)=>compareSource(a.source,b.source)||sign*((a.time||0)-(b.time||0)||a.id-b.id));
+ const comparePDF=(a,b)=>a.pdfPage&&b.pdfPage?a.pdfPage-b.pdfPage||a.id-b.id:a.pdfPage?-1:b.pdfPage?1:0;
+ return [...shots].sort(mode==='capture'?(a,b)=>sign*(created(a)-created(b)||(a.pdfPage&&b.pdfPage?a.pdfPage-b.pdfPage:0)||a.id-b.id):(a,b)=>a.pdfPage||b.pdfPage?(a.pdfPage&&b.pdfPage?compareSource(a.source,b.source):0)||comparePDF(a,b):compareSource(a.source,b.source)||sign*((a.time||0)-(b.time||0)||a.id-b.id));
 }
 export function assignShotNumbers(shots,mode='time',direction=mode==='time'?'asc':'desc'){
  sortShots(shots,mode,direction).forEach((shot,index)=>{if(shot.number!==index+1)shot.number=index+1});
